@@ -1,8 +1,21 @@
 import tkinter as tk
 from tkinter import messagebox
 from tkinter.ttk import Treeview, Combobox, Spinbox
-from services import get_data, count_dataset
+from services import get_data, count_dataset, export_to_csv
 from database.enums import Sex
+
+
+def collect_data(data_table: Treeview):
+    columns = data_table["columns"]
+    headers = [data_table.heading(column)["text"] for column in columns]
+    data = []
+    row_ids = data_table.get_children()
+    for row_id in row_ids:
+        row = data_table.item(row_id)["values"]
+        export_row = row[:]
+        export_row[0] = "False" if row[0] == "×" else "True"
+        data.append(export_row)
+    export_to_csv(headers, data)
 
 
 def show_data(
@@ -107,50 +120,50 @@ def start_gui():
 
     # Survived --------------
     survived_label = tk.Label(top_frame, text="Survived:", font=main_font)
-    survived_label.grid(row=0, column=0, padx=5, pady=10)
+    survived_label.grid(row=0, column=0, padx=5, pady=5)
     survived = ["Svi", "Sretnici", "Nesretnici"]
     survived_combo = Combobox(top_frame, values=survived, font=main_font, width=9)
     survived_combo.set(survived[0])
-    survived_combo.grid(row=0, column=1, padx=5, pady=10)
+    survived_combo.grid(row=0, column=1, padx=5, pady=5)
 
     # Pclass ----------------
     pclass_label = tk.Label(top_frame, text="Pclass:", font=main_font)
-    pclass_label.grid(row=0, column=2, padx=5, pady=10)
+    pclass_label.grid(row=0, column=2, padx=5, pady=5)
     pclass = ["Svi", "1", "2", "3"]
     pclass_combo = Combobox(top_frame, values=pclass, font=main_font, width=4)
     pclass_combo.set(pclass[0])
-    pclass_combo.grid(row=0, column=3, padx=5, pady=10)
+    pclass_combo.grid(row=0, column=3, padx=5, pady=5)
 
     # Sex -------------------
     sex_label = tk.Label(top_frame, text="Sex:", font=main_font)
-    sex_label.grid(row=0, column=4, padx=5, pady=10)
+    sex_label.grid(row=0, column=4, padx=5, pady=5)
     sex = ["Svi", "male", "female"]
     sex_combo = Combobox(top_frame, values=sex, font=main_font, width=6)
     sex_combo.set(sex[0])
-    sex_combo.grid(row=0, column=5, padx=5, pady=10)
+    sex_combo.grid(row=0, column=5, padx=5, pady=5)
 
     # Age --------------------
     age_min_label = tk.Label(top_frame, text="Age (from):", font=main_font)
-    age_min_label.grid(row=0, column=6, padx=5, pady=10)
+    age_min_label.grid(row=0, column=6, padx=5, pady=5)
     age_from_spin = Spinbox(top_frame, from_=0, to=100, width=4)
-    age_from_spin.grid(row=0, column=7, padx=5, pady=10)
+    age_from_spin.grid(row=0, column=7, padx=5, pady=5)
     age_from_spin.insert(0, 0)
     age_max_label = tk.Label(top_frame, text="Age (to):", font=main_font)
-    age_max_label.grid(row=0, column=8, padx=5, pady=10)
+    age_max_label.grid(row=0, column=8, padx=5, pady=5)
     age_to_spin = Spinbox(
         top_frame,
         from_=0,
         to=100,
         width=4,
     )
-    age_to_spin.grid(row=0, column=9, padx=5, pady=10)
+    age_to_spin.grid(row=0, column=9, padx=5, pady=5)
     age_to_spin.insert(0, 100)
 
     # Stats -----------------
     stats_label = tk.Label(top_frame, text="", font=main_font)
-    stats_label.grid(row=0, column=11, padx=5, pady=10)
+    stats_label.grid(row=0, column=11, padx=5, pady=5)
 
-    # Button -----------------
+    # Button Load ------------
     load_button = tk.Button(
         top_frame,
         text="Prikaži podatke",
@@ -166,7 +179,17 @@ def start_gui():
             stats_label,
         ),
     )
-    load_button.grid(row=0, column=10, padx=5, pady=10)
+    load_button.grid(row=0, column=10, padx=5, pady=5)
+
+    # Button Export ----------
+    export_button = tk.Button(
+        top_frame,
+        text="Export to CSV",
+        width=22,
+        font=main_font,
+        command=lambda: collect_data(data_table),
+    )
+    export_button.grid(row=1, column=11, padx=5, pady=5)
 
     #########################
     # DATA FRAME

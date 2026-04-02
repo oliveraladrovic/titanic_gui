@@ -111,3 +111,10 @@ def count_dataset() -> int:
     finally:
         session.close()
     return dataset_count
+
+
+def export_to_csv(headers: list, data: list[list]):
+    with open("titanic_filtered.csv", "w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(headers)
+        writer.writerows(data)
