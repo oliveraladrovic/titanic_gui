@@ -81,8 +81,17 @@ def database_empty() -> bool:
     return is_empty
 
 
-def get_data():
-    session = SessionLocal()
-    passengers = session.query(Passenger).all()
-    session.close()
-    return passengers
+def get_data(survived: bool | None, pclass: int | None, sex: Sex | None):
+    try:
+        session = SessionLocal()
+        query = session.query(Passenger)
+        if survived is not None:
+            query = query.filter(Passenger.survived == survived)
+        if pclass is not None:
+            query = query.filter(Passenger.pclass == pclass)
+        if sex is not None:
+            query = query.filter(Passenger.sex == sex)
+        result = query.all()
+    finally:
+        session.close()
+    return result
