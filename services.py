@@ -1,0 +1,81 @@
+import csv
+from pathlib import Path
+from database.model import Base, Passenger
+from database.base import engine, SessionLocal
+from database.enums import Sex
+
+
+def create_database():
+    Base.metadata.create_all(engine)
+
+
+def get_bool(value: str) -> bool:
+    if value == "1":
+        return True
+    return False
+
+
+def get_int(value: str) -> int:
+    try:
+        return int(value)
+    except ValueError:
+        return 0
+
+
+def get_sex(value: str) -> Sex | None:
+    if value == "female":
+        return Sex.female
+    if value == "male":
+        return Sex.male
+    return None
+
+
+def get_float(value: str) -> float | None:
+    try:
+        return float(value)
+    except ValueError:
+        return None
+
+
+def load_dataset(datafile: Path):
+    try:
+        with open(datafile, "r", encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            try:
+                session = SessionLocal()
+                for row in reader:
+                    new_passenger = Passenger(
+                        survived=get_bool(row.get("Survived")),
+                        pclass=get_int(row.get("Pclass")),
+                        name=row.get("Name"),
+                        siblings_spouses=get_int(row.get("Siblings/Spouses Aboard")),
+                        parents_children=get_int(row.get("Parents/Children Aboard")),
+                    )
+                    sex = get_sex(row.get("Sex"))
+                    if sex is not None:
+                        new_passenger.sex = sex
+                    age = get_float(row.get("Age"))
+                    if age is not None:
+                        new_passenger.age = age
+                    fare = get_float(row.get("Fare"))
+                    if fare is not None:
+                        new_passenger.fare = fare
+
+                    session.add(new_passenger)
+                session.commit()
+            except Exception:
+                session.rollback()
+                raise Exception("Upisivanje podataka u bazu nije uspjelo.")
+            finally:
+                session.close()
+    except FileNotFoundError:
+        raise FileNotFoundError("'titanic.csv' mora biti u glavnoj mapi.")
+    except OSError:
+        raise OSError("'titanic.csv' nije ispravan.")
+
+
+def database_empty() -> bool:
+    session = SessionLocal()
+    is_empty = session.query(Passenger).first() is None
+    session.close()
+    return is_empty
