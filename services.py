@@ -79,3 +79,10 @@ def database_empty() -> bool:
     is_empty = session.query(Passenger).first() is None
     session.close()
     return is_empty
+
+
+def get_data():
+    session = SessionLocal()
+    passengers = session.query(Passenger).all()
+    session.close()
+    return passengers

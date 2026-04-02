@@ -1,6 +1,7 @@
 from pathlib import Path
 import shutil
 import services
+from gui import start_gui
 
 BASE_DIR = Path(__file__).parent
 
@@ -21,6 +22,8 @@ def main():
             return
         dataset.mkdir(exist_ok=True)
         shutil.move(datafile, dataset)
+
+    start_gui()
 
 
 if __name__ == "__main__":
