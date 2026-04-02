@@ -81,7 +81,13 @@ def database_empty() -> bool:
     return is_empty
 
 
-def get_data(survived: bool | None, pclass: int | None, sex: Sex | None):
+def get_data(
+    survived: bool | None,
+    pclass: int | None,
+    sex: Sex | None,
+    age_from: int,
+    age_to: int,
+):
     try:
         session = SessionLocal()
         query = session.query(Passenger)
@@ -91,7 +97,17 @@ def get_data(survived: bool | None, pclass: int | None, sex: Sex | None):
             query = query.filter(Passenger.pclass == pclass)
         if sex is not None:
             query = query.filter(Passenger.sex == sex)
+        query = query.filter(Passenger.age >= age_from, Passenger.age <= age_to)
         result = query.all()
     finally:
         session.close()
     return result
+
+
+def count_dataset() -> int:
+    try:
+        session = SessionLocal()
+        dataset_count = session.query(Passenger).count()
+    finally:
+        session.close()
+    return dataset_count

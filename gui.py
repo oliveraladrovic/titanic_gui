@@ -1,6 +1,7 @@
 import tkinter as tk
-from tkinter.ttk import Treeview, Combobox
-from services import get_data
+from tkinter import messagebox
+from tkinter.ttk import Treeview, Combobox, Spinbox
+from services import get_data, count_dataset
 from database.enums import Sex
 
 
@@ -9,6 +10,9 @@ def show_data(
     survived_combo: Combobox,
     pclass_combo: Combobox,
     sex_combo: Combobox,
+    age_from_spin: Spinbox,
+    age_to_spin: Spinbox,
+    stats_label: tk.Label,
 ):
     for row in table.get_children():
         table.delete(row)
@@ -32,7 +36,37 @@ def show_data(
     else:
         sex = None
 
-    data = get_data(survived, pclass, sex)
+    try:
+        age_from = int(age_from_spin.get())
+        if age_from < 0 or age_from > 100:
+            raise ValueError()
+    except ValueError:
+        messagebox.showinfo("Upozorenje", "Neispravna vrijednost: Age (from)")
+        age_from_spin.delete(0, "end")
+        age_from_spin.focus_set()
+        return
+
+    try:
+        age_to = int(age_to_spin.get())
+        if age_to < 0 or age_to > 100:
+            raise ValueError()
+    except ValueError:
+        messagebox.showinfo("Upozorenje", "Neispravna vrijednost: Age (to)")
+        age_to_spin.delete(0, "end")
+        age_to_spin.focus_set()
+        return
+
+    if age_from > age_to:
+        messagebox.showinfo(
+            "Upozorenje", "Age (from) mora biti manje ili jednako Age (to)"
+        )
+        age_from_spin.delete(0, "end")
+        age_from_spin.insert(0, 0)
+        age_to_spin.delete(0, "end")
+        age_to_spin.insert(0, 100)
+        return
+
+    data = get_data(survived, pclass, sex, age_from, age_to)
     for passenger in data:
         table.insert(
             "",
@@ -50,6 +84,10 @@ def show_data(
                 passenger.fare,
             ),
         )
+    dataset_count = count_dataset()
+    stats_label.config(
+        text=f"{len(data)}/{dataset_count} = {(len(data) / dataset_count * 100):.2f}%"
+    )
 
 
 def start_gui():
@@ -91,15 +129,44 @@ def start_gui():
     sex_combo.set(sex[0])
     sex_combo.grid(row=0, column=5, padx=5, pady=10)
 
+    # Age --------------------
+    age_min_label = tk.Label(top_frame, text="Age (from):", font=main_font)
+    age_min_label.grid(row=0, column=6, padx=5, pady=10)
+    age_from_spin = Spinbox(top_frame, from_=0, to=100, width=4)
+    age_from_spin.grid(row=0, column=7, padx=5, pady=10)
+    age_from_spin.insert(0, 0)
+    age_max_label = tk.Label(top_frame, text="Age (to):", font=main_font)
+    age_max_label.grid(row=0, column=8, padx=5, pady=10)
+    age_to_spin = Spinbox(
+        top_frame,
+        from_=0,
+        to=100,
+        width=4,
+    )
+    age_to_spin.grid(row=0, column=9, padx=5, pady=10)
+    age_to_spin.insert(0, 100)
+
+    # Stats -----------------
+    stats_label = tk.Label(top_frame, text="", font=main_font)
+    stats_label.grid(row=0, column=11, padx=5, pady=10)
+
     # Button -----------------
     load_button = tk.Button(
         top_frame,
         text="Prikaži podatke",
         width=22,
         font=main_font,
-        command=lambda: show_data(data_table, survived_combo, pclass_combo, sex_combo),
+        command=lambda: show_data(
+            data_table,
+            survived_combo,
+            pclass_combo,
+            sex_combo,
+            age_from_spin,
+            age_to_spin,
+            stats_label,
+        ),
     )
-    load_button.grid(row=0, column=6, padx=5, pady=10)
+    load_button.grid(row=0, column=10, padx=5, pady=10)
 
     #########################
     # DATA FRAME
