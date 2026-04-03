@@ -10,12 +10,17 @@ def collect_data(data_table: Treeview):
     headers = [data_table.heading(column)["text"] for column in columns]
     data = []
     row_ids = data_table.get_children()
+    if not row_ids:
+        messagebox.showinfo("Upozorenje", "Nema podataka za export")
+        return
     for row_id in row_ids:
         row = data_table.item(row_id)["values"]
         export_row = row[:]
         export_row[0] = "False" if row[0] == "×" else "True"
         data.append(export_row)
-    export_to_csv(headers, data)
+    success = export_to_csv(headers, data)
+    if success:
+        messagebox.showinfo("Obavijest", "Export uspješan")
 
 
 def show_data(
@@ -26,10 +31,8 @@ def show_data(
     age_from_spin: Spinbox,
     age_to_spin: Spinbox,
     stats_label: tk.Label,
+    search_entry: tk.Entry,
 ):
-    for row in table.get_children():
-        table.delete(row)
-
     if survived_combo.get() == "Sretnici":
         survived = True
     elif survived_combo.get() == "Nesretnici":
@@ -79,7 +82,19 @@ def show_data(
         age_to_spin.insert(0, 100)
         return
 
-    data = get_data(survived, pclass, sex, age_from, age_to)
+    search_name = search_entry.get().strip()
+
+    for row in table.get_children():
+        table.delete(row)
+    stats_label.config(text="")
+
+    data = get_data(survived, pclass, sex, age_from, age_to, search_name)
+    if not data:
+        messagebox.showinfo(
+            "Obavijest", "Ne postoje podaci koji zadovoljavaju navedene uvijete."
+        )
+        return
+
     for passenger in data:
         table.insert(
             "",
@@ -163,6 +178,12 @@ def start_gui():
     stats_label = tk.Label(top_frame, text="", font=main_font)
     stats_label.grid(row=0, column=11, padx=5, pady=5)
 
+    # Search ----------------
+    search_label = tk.Label(top_frame, text="Name search:", font=main_font)
+    search_label.grid(row=1, column=0, padx=5, pady=5)
+    search_entry = tk.Entry(top_frame, font=main_font, width=20)
+    search_entry.grid(row=1, column=1, columnspan=2, padx=5, pady=5)
+
     # Button Load ------------
     load_button = tk.Button(
         top_frame,
@@ -177,6 +198,7 @@ def start_gui():
             age_from_spin,
             age_to_spin,
             stats_label,
+            search_entry,
         ),
     )
     load_button.grid(row=0, column=10, padx=5, pady=5)

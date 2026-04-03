@@ -1,27 +1,18 @@
-from pathlib import Path
-import shutil
 import services
 from gui import start_gui
-
-BASE_DIR = Path(__file__).parent
+from paths import DATA_FILE, DATA_BASE
 
 
 def main():
-    database = BASE_DIR / "titanic.db"
-    datafile = BASE_DIR / "titanic.csv"
-    dataset = BASE_DIR / "dataset"
-
-    if not database.exists():
+    if not DATA_BASE.exists():
         services.create_database()
 
     if services.database_empty():
         try:
-            services.load_dataset(datafile)
+            services.load_dataset(DATA_FILE)
         except Exception as e:
             print(str(e))
             return
-        dataset.mkdir(exist_ok=True)
-        shutil.move(datafile, dataset)
 
     start_gui()
 

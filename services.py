@@ -1,8 +1,10 @@
 import csv
 from pathlib import Path
+from datetime import datetime
 from database.model import Base, Passenger
 from database.base import engine, SessionLocal
 from database.enums import Sex
+from paths import EXPORT_DIR
 
 
 def create_database():
@@ -87,6 +89,7 @@ def get_data(
     sex: Sex | None,
     age_from: int,
     age_to: int,
+    search_name: str,
 ):
     try:
         session = SessionLocal()
@@ -98,6 +101,8 @@ def get_data(
         if sex is not None:
             query = query.filter(Passenger.sex == sex)
         query = query.filter(Passenger.age >= age_from, Passenger.age <= age_to)
+        if search_name:
+            query = query.filter(Passenger.name.ilike(f"%{search_name}%"))
         result = query.all()
     finally:
         session.close()
@@ -113,8 +118,12 @@ def count_dataset() -> int:
     return dataset_count
 
 
-def export_to_csv(headers: list, data: list[list]):
-    with open("titanic_filtered.csv", "w", encoding="utf-8", newline="") as f:
+def export_to_csv(headers: list, data: list[list]) -> bool:
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    EXPORT_DIR.mkdir(exist_ok=True)
+    export_file = EXPORT_DIR / f"titanic_{timestamp}.csv"
+    with open(export_file, "w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(headers)
         writer.writerows(data)
+    return True
