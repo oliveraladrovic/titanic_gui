@@ -90,6 +90,8 @@ def get_data(
     age_from: int,
     age_to: int,
     search_name: str,
+    sort_by: str | None,
+    sort_method: str,
 ):
     try:
         session = SessionLocal()
@@ -103,6 +105,24 @@ def get_data(
         query = query.filter(Passenger.age >= age_from, Passenger.age <= age_to)
         if search_name:
             query = query.filter(Passenger.name.ilike(f"%{search_name}%"))
+        if sort_by is not None:
+            passenger_properties = {
+                "Survived": Passenger.survived,
+                "Pclass": Passenger.pclass,
+                "Name": Passenger.name,
+                "Sex": Passenger.sex,
+                "Age": Passenger.age,
+                "Siblings/Spouses Aboard": Passenger.siblings_spouses,
+                "Parents/Children Aboard": Passenger.parents_children,
+                "Fare": Passenger.fare,
+            }
+            order = passenger_properties.get(sort_by)
+            if order is not None:
+                query = (
+                    query.order_by(order.asc())
+                    if sort_method == "Asc"
+                    else query.order_by(order.desc())
+                )
         result = query.all()
     finally:
         session.close()

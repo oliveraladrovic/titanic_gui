@@ -32,6 +32,8 @@ def show_data(
     age_to_spin: Spinbox,
     stats_label: tk.Label,
     search_entry: tk.Entry,
+    sort_combo: Combobox,
+    sort_method_combo: Combobox,
 ):
     if survived_combo.get() == "Sretnici":
         survived = True
@@ -84,11 +86,20 @@ def show_data(
 
     search_name = search_entry.get().strip()
 
+    if sort_combo.get() == "None":
+        sort_by = None
+    else:
+        sort_by = sort_combo.get()
+
+    sort_method = sort_method_combo.get()
+
     for row in table.get_children():
         table.delete(row)
     stats_label.config(text="")
 
-    data = get_data(survived, pclass, sex, age_from, age_to, search_name)
+    data = get_data(
+        survived, pclass, sex, age_from, age_to, search_name, sort_by, sort_method
+    )
     if not data:
         messagebox.showinfo(
             "Obavijest", "Ne postoje podaci koji zadovoljavaju navedene uvijete."
@@ -184,6 +195,28 @@ def start_gui():
     search_entry = tk.Entry(top_frame, font=main_font, width=20)
     search_entry.grid(row=1, column=1, columnspan=2, padx=5, pady=5)
 
+    # Sort by ---------------
+    sort_label = tk.Label(top_frame, text="Sort by:", font=main_font)
+    sort_label.grid(row=1, column=3, padx=5, pady=5)
+    sort_options = [
+        "None",
+        "Survived",
+        "Pclass",
+        "Name",
+        "Sex",
+        "Age",
+        "Siblings/Spouses Aboard",
+        "Parents/Children Aboard",
+        "Fare",
+    ]
+    sort_combo = Combobox(top_frame, values=sort_options, font=main_font, width=21)
+    sort_combo.set(sort_options[0])
+    sort_combo.grid(row=1, column=4, columnspan=3, padx=5, pady=5)
+    sort_method = ["Asc", "Dsc"]
+    sort_method_combo = Combobox(top_frame, values=sort_method, font=main_font, width=3)
+    sort_method_combo.set(sort_method[0])
+    sort_method_combo.grid(row=1, column=7, padx=5, pady=5)
+
     # Button Load ------------
     load_button = tk.Button(
         top_frame,
@@ -199,6 +232,8 @@ def start_gui():
             age_to_spin,
             stats_label,
             search_entry,
+            sort_combo,
+            sort_method_combo,
         ),
     )
     load_button.grid(row=0, column=10, padx=5, pady=5)
